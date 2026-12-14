@@ -1,0 +1,16 @@
+name: pr
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: contains(github.event.pull_request.labels.*.name, 'slow-lane')
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./check

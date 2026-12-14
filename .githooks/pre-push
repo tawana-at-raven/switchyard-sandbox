@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+  echo "pre-push: commit or stash changes first, so ./check runs on what is pushed" >&2
+  exit 1
+fi
+head=$(git rev-parse HEAD)
+while read -r _local_ref local_sha _remote_ref _remote_sha; do
+  if [ "$local_sha" != 0000000000000000000000000000000000000000 ] && [ "$local_sha" != "$head" ]; then
+    echo "pre-push: check out the commit you are pushing ($local_sha), so ./check runs on it" >&2
+    exit 1
+  fi
+done
+./check
